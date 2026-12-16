@@ -1,0 +1,26 @@
+name: Build Uyanik Linux AppImage
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main, master ]
+
+jobs:
+  build-linux-appimage:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Install dependencies
+        run: npm install --legacy-peer-deps
+      - name: Build web assets & Linux AppImage
+        run: |
+          npm run build
+          npx electron-builder --linux AppImage --publish never
+      - name: Upload Linux AppImage
+        uses: actions/upload-artifact@v4
+        with:
+          name: uyanik-linux-appimage
+          path: release/*.AppImage
